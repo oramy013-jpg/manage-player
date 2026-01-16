@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ar">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=5">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#10cab7">
+    <title>إدارة لاعبي كرة القدم</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header with Dark Mode Toggle -->
+        <div class="header">
+            <h1>⚽ إدارة اللاعبين</h1>
+            <button id="darkModeToggle" class="dark-mode-btn" title="تبديل الوضع الليلي">🌙</button>
+        </div>
+
+        
+
+        <!-- Statistics Panel -->
+        <div class="stats-panel">
+            <div class="stat-card">
+                <div class="stat-value" id="totalPlayersCount">0</div>
+                <div class="stat-label">اللاعبين</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="totalGoals">0</div>
+                <div class="stat-label">الأهداف</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="totalAssists">0</div>
+                <div class="stat-label">التمريرات</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="averageRating">0.0</div>
+                <div class="stat-label">التقييم</div>
+            </div>
+        </div>
+
+        <!-- Add Player Form -->
+        <div class="add-player-section">
+            <h3>➕ إضافة لاعب جديد</h3>
+            <div class="add-player">
+                <input type="text" id="name" placeholder="اسم اللاعب" maxlength="50" autocomplete="off">
+                <input type="number" id="age" placeholder="العمر" min="15" max="50" inputmode="numeric">
+                <select id="position" class="position-select">
+                    <option value="">اختر المركز</option>
+                    <option value="حارس">🧤 حارس</option>
+                    <option value="دفاع">🛡️ دفاع</option>
+                    <option value="وسط">⚙️ وسط</option>
+                    <option value="مهاجم">⚡ مهاجم</option>
+                </select>
+                <button id="addBtn" class="btn-primary">+ إضف</button>
+            </div>
+        </div>
+
+        <!-- Search and Filter Section -->
+        <div class="controls-section">
+            <h3>🔍 بحث وفلترة</h3>
+            <div class="search-container">
+                <input type="text" id="searchInput" placeholder="ابحث عن لاعب...">
+                <div id="searchResults" class="search-results"></div>
+            </div>
+
+            <div class="filter-sort">
+                <select id="positionFilter" class="filter-select">
+                    <option value="">جميع المراكز</option>
+                    <option value="حارس">🧤 حارس</option>
+                    <option value="دفاع">🛡️ دفاع</option>
+                    <option value="وسط">⚙️ وسط</option>
+                    <option value="مهاجم">⚡ مهاجم</option>
+                </select>
+
+                <select id="sortSelect" class="filter-select">
+                    <option value="default">الترتيب الافتراضي</option>
+                    <option value="rating">⭐ حسب التقييم</option>
+                    <option value="goals">🎯 حسب الأهداف</option>
+                    <option value="age">📅 حسب العمر</option>
+                    <option value="name">🔤 حسب الاسم</option>
+                </select>
+
+                <div class="import-export">
+                    <button id="exportBtn" class="btn-secondary">📥 تصدير</button>
+                    <button id="importBtn" class="btn-secondary">📤 استيراد</button>
+                    <input type="file" id="importFile" accept=".json" style="display: none;">
+                </div>
+            </div>
+        </div>
+
+        <!-- Undo Delete Button (Hidden by default) -->
+        <div id="undoContainer" class="undo-container" style="display: none;">
+            <button id="undoBtn" class="btn-warning">↩️ تراجع عن الحذف</button>
+        </div>
+
+        <!-- Players List -->
+        <h2>قائمة اللاعبين</h2>
+        <div id="playersList" class="players-grid"></div>
+
+        <!-- History Modal -->
+        <div id="historyModal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <span class="close-modal">&times;</span>
+                <h2>📜 سجل اللاعب</h2>
+                <div id="historyContent" class="history-timeline"></div>
+            </div>
+        </div>
+
+        <!-- Edit Modal -->
+        <div id="editModal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <span class="close-modal">&times;</span>
+                <h2>✏️ تحديث البيانات</h2>
+                <form id="editForm">
+                    <input type="hidden" id="editId">
+                    <input type="text" id="editName" placeholder="الاسم" required>
+                    <input type="number" id="editAge" placeholder="العمر" min="15" max="50" required>
+                    <select id="editPosition" required>
+                        <option value="">اختر المركز</option>
+                        <option value="حارس">🧤 حارس</option>
+                        <option value="دفاع">🛡️ دفاع</option>
+                        <option value="وسط">⚙️ وسط</option>
+                        <option value="مهاجم">⚡ مهاجم</option>
+                    </select>
+                    <button type="submit" class="btn-primary">✓ حفظ</button>
+                </form>
+            </div>
+        </div>
+
+
+        <!-- Confirmation Modal -->
+        <div id="confirmModal" class="modal" style="display: none;">
+            <div class="modal-content modal-confirm">
+                <h2 id="confirmTitle">تأكيد</h2>
+                <p id="confirmMessage">هل أنت متأكد؟</p>
+                <div class="modal-buttons">
+                    <button id="confirmYes" class="btn-danger">نعم</button>
+                    <button id="confirmNo" class="btn-secondary">إلغاء</button>
+                </div>
+            </div>
+        </div>
+        <!-- Add Match/Training Form -->
+        <div class="add-match-section">
+            <h3>⚽ إضافة مباراة/تدريب</h3>
+            <div class="match-form">
+                <input type="text" id="matchTitle" placeholder="عنوان المباراة/التدريب" maxlength="50">
+                <input type="datetime-local" id="matchDateTime">
+                <select id="matchType" class="match-select">
+                    <option value="">نوع الحدث</option>
+                    <option value="مباراة">⚽ مباراة</option>
+                    <option value="تدريب">🏋️ تدريب</option>
+                </select>
+                <button id="addMatchBtn" class="btn-primary">+ أضف</button>
+            </div>
+        </div>
+        
+        <!-- Upcoming Matches Section -->
+        <div class="matches-section">
+            <h2>📅 الجدول الزمني</h2>
+            <div id="matchesList" class="matches-list"></div>
+        </div>
+
+        <!-- Match Details Modal -->
+        <div id="matchDetailsModal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <span class="close-modal">&times;</span>
+                <h2 id="matchDetailsTitle">تفاصيل المباراة</h2>
+                <div id="matchDetailsContent" class="match-details-content"></div>
+                <button id="deleteMatchBtn" class="btn-danger" style="width: 100%; margin-top: 20px;">🗑️ حذف</button>
+            </div>
+        </div>
+
+        <!-- Match Notification Modal -->
+        <div id="matchNotificationModal" class="modal notification-modal" style="display: none;">
+            <div class="modal-content notification-content">
+                <h2>🔔 تذكير المباراة</h2>
+                <div id="notificationContent"></div>
+                <div class="modal-buttons">
+                    <button id="notificationClose" class="btn-primary">حسناً</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Notification -->
+        <div id="toast" class="toast"></div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
+
+
+
+
